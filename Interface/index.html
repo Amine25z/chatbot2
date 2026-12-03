@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f1">
+  <title>Fieldwise | Agriculture Assistant</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #23332a;
+      background: #f5f7f1;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(216, 233, 202, .6), transparent 34rem),
+        #f5f7f1;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: min(100%, 920px);
+      height: 100vh;
+      min-height: 520px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 82px;
+      border-bottom: 1px solid #e2e8de;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -.02em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 13px;
+      background: #e3eedb;
+      font-size: 21px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #68756b;
+      font-size: 12px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #58a36c;
+      box-shadow: 0 0 0 3px #e2f0e2;
+    }
+
+    main {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .conversation {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 22px;
+      overflow-y: auto;
+      padding: 38px 4px 24px;
+      scrollbar-color: #cbd6c8 transparent;
+    }
+
+    .welcome {
+      max-width: 560px;
+      margin: auto auto 12px;
+      text-align: center;
+    }
+
+    .welcome-icon {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 18px;
+      place-items: center;
+      border: 1px solid #e0e9dc;
+      border-radius: 20px;
+      background: #fff;
+      font-size: 27px;
+      box-shadow: 0 8px 26px rgba(40, 67, 45, .06);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 5vw, 36px);
+      letter-spacing: -.045em;
+    }
+
+    .welcome p {
+      margin: 12px 0 23px;
+      color: #758076;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .suggestion {
+      padding: 10px 13px;
+      border: 1px solid #dfe7dc;
+      border-radius: 999px;
+      background: rgba(255,255,255,.75);
+      color: #425748;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      transition: border-color .15s, background .15s, transform .15s;
+    }
+
+    .suggestion:hover {
+      transform: translateY(-1px);
+      border-color: #a9c5a5;
+      background: #fff;
+    }
+
+    .message {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      width: 100%;
+      animation: appear .18s ease-out;
+    }
+
+    .message.user { justify-content: flex-end; }
+
+    .message-icon {
+      display: grid;
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border-radius: 11px;
+      background: #e4eedf;
+      font-size: 16px;
+    }
+
+    .message.user .message-icon {
+      order: 2;
+      background: #e8ece8;
+      font-size: 13px;
+    }
+
+    .bubble {
+      max-width: min(78%, 620px);
+      padding: 13px 16px;
+      border: 1px solid #e4e9e2;
+      border-radius: 5px 16px 16px;
+      background: #fff;
+      color: #34443a;
+      font-size: 14px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      box-shadow: 0 3px 12px rgba(38, 55, 39, .025);
+    }
+
+    .message.user .bubble {
+      order: 1;
+      border-color: #456b4e;
+      border-radius: 16px 5px 16px 16px;
+      background: #456b4e;
+      color: #fff;
+    }
+
+    .bubble.pending { color: #778278; }
+
+    .composer-wrap {
+      padding: 14px 0 22px;
+      border-top: 1px solid #e2e8de;
+    }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 9px 9px 9px 16px;
+      border: 1px solid #dce5d9;
+      border-radius: 17px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(40, 60, 42, .05);
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    .composer:focus-within {
+      border-color: #9cbb9c;
+      box-shadow: 0 0 0 3px rgba(105, 151, 105, .11);
+    }
+
+    textarea {
+      flex: 1;
+      min-height: 38px;
+      max-height: 120px;
+      padding: 9px 0;
+      resize: none;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: #26372b;
+      font: inherit;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    textarea::placeholder { color: #98a198; }
+
+    .send {
+      display: grid;
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 0;
+      border-radius: 12px;
+      background: #456b4e;
+      color: white;
+      cursor: pointer;
+      font-size: 18px;
+      transition: background .15s, transform .15s;
+    }
+
+    .send:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #35583e;
+    }
+
+    .send:disabled {
+      cursor: wait;
+      opacity: .6;
+    }
+
+    .hint {
+      margin: 9px 0 0;
+      color: #929b92;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @keyframes appear {
+      from { transform: translateY(4px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @media (max-width: 600px) {
+      .app { padding: 0 16px; }
+      header { min-height: 70px; }
+      .conversation { padding-top: 25px; }
+      .bubble { max-width: 86%; }
+      .welcome p { font-size: 14px; }
+      .suggestion { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🌱</span>
+        <span>Fieldwise <span style="font-weight: 500; color: #829084">/ Agriculture assistant</span></span>
+      </div>
+      <div class="status"><span class="status-dot" aria-hidden="true"></span>Ready to help</div>
+    </header>
+
+    <main>
+      <section class="conversation" id="conversation" aria-live="polite" aria-label="Chat messages">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon" aria-hidden="true">🌾</div>
+          <h1>How can I help your farm?</h1>
+          <p>Ask about crops, soil, fertilizer, growing conditions, or plant diseases.</p>
+          <div class="suggestions" aria-label="Example questions">
+            <button class="suggestion" type="button">What fertilizer for rice?</button>
+            <button class="suggestion" type="button">What conditions suit maize?</button>
+            <button class="suggestion" type="button">How do I treat potato blight?</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="composer-wrap">
+        <form class="composer" id="chat-form">
+          <textarea id="message-input" rows="1" maxlength="2000" placeholder="Ask an agriculture question..." aria-label="Your message"></textarea>
+          <button class="send" id="send-button" type="submit" aria-label="Send message">↑</button>
+        </form>
+        <p class="hint">Enter to send · Shift + Enter for a new line</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("message-input");
+    const sendButton = document.getElementById("send-button");
+    const conversation = document.getElementById("conversation");
+    const welcome = document.getElementById("welcome");
+
+    function addMessage(text, sender, pending = false) {
+      const message = document.createElement("div");
+      message.className = `message ${sender}`;
+
+      const icon = document.createElement("span");
+      icon.className = "message-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = sender === "user" ? "You" : "🌱";
+
+      const bubble = document.createElement("div");
+      bubble.className = `bubble${pending ? " pending" : ""}`;
+      bubble.textContent = text;
+
+      message.append(icon, bubble);
+      conversation.append(message);
+      conversation.scrollTop = conversation.scrollHeight;
+      return bubble;
+    }
+
+    async function sendMessage(message) {
+      if (!message || sendButton.disabled) return;
+      welcome.hidden = true;
+      addMessage(message, "user");
+      input.value = "";
+      input.style.height = "auto";
+      sendButton.disabled = true;
+      const pendingBubble = addMessage("Thinking...", "assistant", true);
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "The request failed.");
+        pendingBubble.classList.remove("pending");
+        pendingBubble.textContent = result.answer;
+      } catch (error) {
+        pendingBubble.classList.remove("pending");
+        pendingBubble.textContent = error.message || "Could not reach the chatbot. Check that the local server is running.";
+      } finally {
+        sendButton.disabled = false;
+        input.focus();
+        conversation.scrollTop = conversation.scrollHeight;
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage(input.value.trim());
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    input.addEventListener("input", () => {
+      input.style.height = "auto";
+      input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+    });
+
+    document.querySelectorAll(".suggestion").forEach((button) => {
+      button.addEventListener("click", () => sendMessage(button.textContent));
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env
+
+# IDE
+.idea/
+.vscode/
+
+# Testing
+.pytest_cache/
+
+# Large ML model weights
+*.safetensors
+DB/weather_dataset_rag_ready.json
+DB/weather_dataset_rag_ready.json
+Model/multilingual-MiniLM-L12-v2/model.safetensors
